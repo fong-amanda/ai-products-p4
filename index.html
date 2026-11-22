@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Prototype versions</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+  --page:#F6F6F8; --card:#FFFFFF; --line:#E4E4EA; --ink:#17172B; --muted:#8A8A9E; --accent:#C2357A;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){ --page:#121218; --card:#1C1C25; --line:#2C2C38; --ink:#F1F1F6; --muted:#9A9AAE; --accent:#E2589B; color-scheme:dark; }
+}
+:root[data-theme="dark"]{ --page:#121218; --card:#1C1C25; --line:#2C2C38; --ink:#F1F1F6; --muted:#9A9AAE; --accent:#E2589B; color-scheme:dark; }
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--page);color:var(--ink);font-family:"Figtree","Helvetica Neue",Arial,sans-serif}
+main{max-width:660px;margin:0 auto;padding:96px 24px 64px}
+h1{font-size:36px;font-weight:800;letter-spacing:-.01em;margin:0 0 6px}
+.sub{color:var(--muted);font-size:19px;margin:0 0 32px}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:16px}
+a{display:flex;align-items:center;justify-content:space-between;gap:16px;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px 28px;text-decoration:none;color:var(--ink)}
+a:hover{border-color:var(--accent)}
+a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+b{display:block;font-size:22px;font-weight:800}
+span.f{display:block;color:var(--muted);font-size:17px;margin-top:4px}
+svg{flex:none;color:var(--accent)}
+@media (max-width:520px){main{padding-top:48px}h1{font-size:30px}b{font-size:19px}a{padding:20px}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Prototype versions</h1>
+  <p class="sub">Pick a version to open.</p>
+  <ul>
+    <li><a href="v1.html" target="_blank" rel="noopener"><span><b>Version 1</b><span class="f">November 22, 2026</span></span><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h15M13 6l6 6-6 6"/></svg></a></li>
+  </ul>
+</main>
+</body>
+</html>
