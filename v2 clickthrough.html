@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Strategy Agent click-through</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --page:#e7ebf1; --page-ink:#1a2230; --ctl:#ffffff; --ctl-ink:#1a2230; --ctl-line:#cfd6e0; --ctl-on:#1a2230; --ctl-on-ink:#ffffff;
+  box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);
+  padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    color-scheme:dark;
+    --page:#06080c; --page-ink:#dfe6f0; --ctl:#141922; --ctl-ink:#dfe6f0; --ctl-line:#2a3240; --ctl-on:#dfe6f0; --ctl-on-ink:#0b1018;
+  }
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --page:#06080c; --page-ink:#dfe6f0; --ctl:#141922; --ctl-ink:#dfe6f0; --ctl-line:#2a3240; --ctl-on:#dfe6f0; --ctl-on-ink:#0b1018;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{background:var(--page);color:var(--page-ink);font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+
+/* ---------- controls ---------- */
+.controls{display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;padding:12px 12px 8px}
+.seg{display:flex;background:var(--ctl);border:1px solid var(--ctl-line);border-radius:999px;padding:3px}
+.seg button,.ctl-btn{font:inherit;font-size:13px;font-weight:600;border:0;background:transparent;color:var(--ctl-ink);padding:7px 14px;border-radius:999px;cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--ctl-on);color:var(--ctl-on-ink)}
+.ctl-btn{background:var(--ctl);border:1px solid var(--ctl-line);display:inline-flex;align-items:center;gap:6px}
+.ctl-btn svg{width:14px;height:14px}
+button:focus-visible{outline:2px solid #2f8cff;outline-offset:2px}
+.progress{width:min(408px,90vw);height:3px;background:var(--ctl-line);border-radius:2px;overflow:hidden;margin-bottom:10px}
+.progress i{display:block;height:100%;width:0;background:#2f8cff}
+
+.stage-wrap{position:relative;flex:none}
+.stage{position:absolute;left:0;top:0;width:408px;height:960px;transform-origin:0 0;border-radius:36px;overflow:hidden;background:#000;box-shadow:0 0 0 8px #15181d,0 0 0 9px #2b3038,0 30px 60px rgba(0,0,0,.35)}
+.stage.paused *{animation-play-state:paused!important}
+
+/* ---------- phone tokens ---------- */
+.stage{--bg:#000;--card:#1c1c1e;--card2:#2c2c2e;--sep:#2e2e31;--ink:#fff;--muted:#8e8e93;--blue:#2f8cff;--green:#34c759;--green-d:#2a9d47;--orange:#f5a623;--red:#ff453a;color:var(--ink);font-family:Inter,system-ui,-apple-system,sans-serif;-webkit-font-smoothing:antialiased}
+
+.caption{position:absolute;inset:0 0 auto 0;height:70px;background:#0f1a2b;padding:12px 14px 0;z-index:30}
+.caption .pill{display:inline-block;background:#9cc8ff;color:#0b1a30;font-size:10.5px;font-weight:800;letter-spacing:.02em;padding:3px 8px;border-radius:999px}
+.caption .title{font-size:14.5px;font-weight:700;margin-top:7px;transition:opacity .25s}
+
+.app{position:absolute;left:0;right:0;top:70px;bottom:0;background:var(--bg);overflow:hidden}
+.status{position:absolute;inset:0 0 auto 0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;z-index:8;font-weight:600;font-size:15px;pointer-events:none}
+.status .r{display:flex;gap:6px;align-items:center}
+.batt{width:24px;height:11px;border-radius:3px;background:#ffd60a}
+.views{position:absolute;inset:0}
+.view{position:absolute;inset:0;background:var(--bg)}
+.view.enter{animation:vin .32s ease both}
+.view.leave{animation:vout .32s ease both}
+@keyframes vin{from{opacity:0;transform:translateX(26px)}to{opacity:1;transform:none}}
+@keyframes vout{from{opacity:1}to{opacity:0;transform:translateX(-14px)}}
+.overlay{position:absolute;inset:0;z-index:20;pointer-events:none}
+.overlay>*{pointer-events:auto}
+
+.nav{position:absolute;top:44px;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:center;border-bottom:1px solid #1a1a1c}
+.nav .back{position:absolute;left:12px;color:var(--blue);font-size:15px}
+.nav .t{font-weight:600;font-size:16px}
+.nav .right{position:absolute;right:14px;display:flex}
+.content{position:absolute;top:88px;left:0;right:0;bottom:84px;overflow:hidden;padding:0 16px}
+.scroller{transition:transform .7s cubic-bezier(.3,.7,.2,1)}
+h1{font-size:22px;font-weight:700;margin:20px 0 4px;letter-spacing:-.01em}
+.sub{font-size:13px;color:var(--muted);line-height:1.38;margin:0 0 12px}
+.card{background:var(--card);border-radius:12px}
+.sec{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin:16px 0 8px}
+
+.btns{position:absolute;left:16px;right:16px;bottom:22px;display:flex;gap:10px;transition:opacity .3s}
+.btn{flex:1;height:46px;border-radius:10px;border:0;font:inherit;font-size:15.5px;font-weight:600;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px}
+.btn.blue{background:var(--blue)}
+.btn.green{background:var(--green-d)}
+.btn.outline{background:transparent;border:1.5px solid var(--green-d);color:var(--green)}
+.btn.dim{opacity:.32}
+.btn.done{background:#1e5a2c;color:#c9f2d3}
+
+/* tap indicator */
+.tap{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border-radius:50%;background:rgba(255,255,255,.38);border:2px solid rgba(255,255,255,.7);z-index:40;pointer-events:none;animation:tap .55s ease-out forwards}
+@keyframes tap{0%{transform:scale(.4);opacity:0}25%{opacity:1;transform:scale(1)}100%{transform:scale(1.35);opacity:0}}
+
+/* ---------- screen 1: positions + more ---------- */
+.pos-head{position:absolute;top:44px;left:0;right:0;height:46px;display:flex;align-items:center;padding:0 12px;gap:8px}
+.blurbox{width:68px;height:20px;border-radius:4px;background:linear-gradient(90deg,#3a3a3c,#5a5a5e,#3a3a3c);filter:blur(1.5px)}
+.pos-head .icons{margin-left:auto;display:flex;gap:18px}
+.cols{position:absolute;top:92px;z-index:2;background:#000;left:0;right:0;height:38px;display:flex;align-items:center;padding:0 12px;font-size:12px;color:#d8d8dc;border-bottom:1px solid #1c1c1e}
+.cols span{flex:1;text-align:center}
+.cols .cb{display:flex;align-items:center;gap:6px;flex:1.2}
+.cols .cb i{width:13px;height:13px;border:1px solid #777;border-radius:2px}
+.nopos{position:absolute;top:186px;left:20px;right:20px;text-align:center}
+.nopos .orb{width:90px;height:90px;border-radius:50%;background:#0f4f5c;margin:-50px auto 8px;opacity:.9}
+.nopos b{display:block;font-size:22px;font-weight:500;margin-bottom:18px}
+.nopos p{color:#c7c7cc;font-size:14.5px;line-height:1.45;margin:0}
+.pl{position:absolute;top:422px;left:14px;right:14px;display:flex;justify-content:space-between;font-size:13px;color:#aaa}
+.sheet{position:absolute;left:0;right:0;top:432px;bottom:0;background:#262628;border-radius:6px 6px 0 0}
+.sheet .acct{padding:10px 14px 0;display:flex;align-items:center;gap:6px}
+.sheet .sw{padding:3px 14px 10px;font-size:13px;color:#d0d0d4}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);row-gap:6px;padding:0 4px}
+.tile{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#d0d0d4;height:42px;position:relative;border-radius:10px;justify-content:center;transition:all .35s}
+.tile svg{width:20px;height:20px}
+.tile .badge{position:absolute;top:-1px;left:55%;background:#fff;color:#000;font-size:8.5px;font-weight:700;border-radius:8px;padding:0 4px;line-height:13px}
+.tile .new{position:absolute;top:-2px;right:6px;background:var(--blue);color:#fff;font-size:7.5px;font-weight:800;border-radius:6px;padding:0 4px;line-height:12px;transition:all .35s}
+.tile.ai{opacity:.55}
+.tile.ai.hi{opacity:1;background:#173149;box-shadow:inset 0 0 0 1.5px #2f8cff;transform:scale(1.08);height:58px;margin-top:-8px}
+.tabbar{position:absolute;left:0;right:0;bottom:0;height:66px;background:#1a1a1c;display:flex;padding-top:8px}
+.tabbar div{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;color:#c7c7cc;position:relative}
+.tabbar svg{width:22px;height:22px}
+.tabbar .on{color:var(--blue)}
+.tabbar .badge{position:absolute;top:-4px;left:56%;background:#fff;color:#000;font-size:8.5px;font-weight:700;border-radius:8px;padding:0 4px;line-height:13px}
+
+/* ---------- voice ---------- */
+.segc{display:flex;background:var(--card);border-radius:9px;padding:2px;margin-bottom:10px}
+.segc div{flex:1;text-align:center;font-size:13px;padding:6px 0;border-radius:7px;color:#c7c7cc;display:flex;justify-content:center;gap:5px;align-items:center}
+.segc .on{background:#3a3a3c;color:#fff}
+.said{padding:12px 14px;min-height:174px}
+.said small{display:block;font-size:10.5px;font-weight:600;color:var(--muted);letter-spacing:.04em;margin-bottom:8px}
+.said p{margin:0;font-size:15px;line-height:1.48}
+.caret{display:inline-block;width:2px;height:16px;background:var(--blue);vertical-align:-3px;margin-left:2px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.wave{display:flex;gap:3px;justify-content:center;align-items:center;height:34px;margin:24px 0 14px}
+.wave i{width:3px;height:22px;border-radius:2px;background:var(--blue);animation:wv .9s ease-in-out infinite alternate}
+@keyframes wv{from{transform:scaleY(.25)}to{transform:scaleY(1)}}
+.mic{width:100px;height:100px;border-radius:50%;background:var(--blue);margin:0 auto;display:flex;align-items:center;justify-content:center;position:relative}
+.mic::before{content:"";position:absolute;inset:-14px;border-radius:50%;border:2px solid rgba(47,140,255,.35);animation:pulse 1.6s ease-out infinite}
+.mic::after{content:"";position:absolute;inset:-14px;border-radius:50%;box-shadow:0 0 0 1px #0d2440}
+@keyframes pulse{0%{transform:scale(.9);opacity:1}100%{transform:scale(1.18);opacity:0}}
+.listen{text-align:center;color:#c7c7cc;font-size:13px;margin-top:20px}
+
+/* ---------- rules ---------- */
+.rule{display:flex;gap:10px;padding:11px 12px;margin-bottom:10px;opacity:0;transform:translateY(10px);animation:rin .4s ease forwards}
+@keyframes rin{to{opacity:1;transform:none}}
+.num{flex:none;width:22px;height:22px;border-radius:50%;background:var(--blue);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.rule small{display:block;font-size:10.5px;font-weight:700;color:var(--blue);letter-spacing:.04em;margin-bottom:2px}
+.rule p{margin:0;font-size:13.5px;line-height:1.4}
+.hl{color:var(--orange);font-weight:600}
+
+/* ---------- check ---------- */
+.assess{padding:10px 12px}
+.assess div{display:flex;gap:10px;font-size:13px;line-height:1.38;padding:4px 0}
+.assess .ok{color:var(--green);font-weight:700}
+.assess .warn{color:var(--orange);font-weight:800;width:9px;text-align:center}
+.list .row{display:flex;align-items:center;justify-content:space-between;padding:0 12px;height:43px;font-size:13.5px;border-bottom:1px solid var(--sep)}
+.list .row:last-child{border-bottom:0}
+.list .row span{display:flex;align-items:center;gap:6px}
+.lock{width:11px;height:11px;color:#e3b341}
+.tg{width:42px;height:25px;border-radius:13px;background:#39393d;position:relative;flex:none;transition:background .25s;border:0;padding:0;cursor:pointer}
+.tg::after{content:"";position:absolute;top:2px;left:2px;width:21px;height:21px;border-radius:50%;background:#fff;transition:transform .25s}
+.tg.on{background:var(--green-d)}
+.tg.on::after{transform:translateX(17px)}
+.tg.locked{background:#2f6b3c;cursor:default}
+.tg.locked::after{background:#a9a9ad;transform:translateX(17px)}
+
+/* ---------- backtest ---------- */
+.chart{padding:10px 8px 8px}
+.chart svg{display:block;width:100%;height:auto}
+.chart .ax{font-size:8px;fill:#8e8e93;font-family:inherit}
+.clip-r{transform-box:fill-box;transform-origin:left;animation:grow 2.1s cubic-bezier(.4,.1,.3,1) forwards;transform:scaleX(0)}
+@keyframes grow{to{transform:scaleX(1)}}
+.legend{display:flex;gap:14px;justify-content:center;font-size:11.5px;color:#d0d0d4;margin-top:4px}
+.legend span{display:flex;align-items:center;gap:5px}
+.legend i{width:13px;height:2.5px;border-radius:2px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;opacity:0;transform:translateY(8px);transition:all .45s}
+.stats.show{opacity:1;transform:none}
+.stat{padding:9px 12px}
+.stat small{font-size:11.5px;color:#c7c7cc}
+.stat b{display:block;font-size:20px;font-weight:700;margin:2px 0}
+.stat em{font-style:normal;font-size:11px;color:#c7c7cc}
+.disc{font-size:10px;color:#8e8e93;line-height:1.4;margin-top:10px}
+
+/* ---------- activate ---------- */
+.kv .row{display:flex;justify-content:space-between;padding:0 14px;height:36px;align-items:center;font-size:13.5px;color:#c7c7cc;border-bottom:1px solid var(--sep)}
+.kv .row:last-child{border-bottom:0}
+.kv .row b{color:#fff;font-weight:500}
+.opt{padding:10px 12px;margin-bottom:8px;border:1px solid #2c2c2e;background:transparent}
+.opt.sel{background:#0f2238;border-color:#2f6fbf}
+.opt b{display:block;font-size:13.5px;font-weight:600}
+.opt span{font-size:11.5px;color:#9a9aa0;line-height:1.35}
+.opt.dis{opacity:.55}
+.dimmer{position:absolute;inset:0;background:rgba(0,0,0,.45);animation:fade .25s ease both}
+@keyframes fade{from{opacity:0}}
+.faceid{position:absolute;left:50%;top:330px;width:146px;height:146px;margin-left:-73px;border-radius:24px;background:rgba(44,44,46,.96);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:13px;animation:pop .25s ease both}
+@keyframes pop{from{opacity:0;transform:scale(.85)}}
+.faceid .ring{width:52px;height:52px;border-radius:50%;border:3.5px solid #2f8cff;border-right-color:transparent;animation:spin .8s linear infinite}
+.faceid.ok .ring{border-right-color:#2f8cff;animation:none;display:flex;align-items:center;justify-content:center}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- live ---------- */
+.live{display:flex;align-items:center;gap:6px;color:var(--green);font-size:12.5px;font-weight:600;margin-top:16px}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--green);box-shadow:0 0 0 3px rgba(52,199,89,.2)}
+h1.tight{margin-top:4px}
+.basket{margin-top:12px;padding:10px 14px 4px;opacity:0;transition:opacity .5s}
+.basket.show{opacity:1}
+.basket small{display:block;font-size:10.5px;font-weight:600;color:#9a9aa0;letter-spacing:.04em;margin-bottom:4px}
+.order{display:flex;align-items:center;gap:10px;height:38px;font-size:14px;border-bottom:1px solid var(--sep)}
+.order:last-child{border-bottom:0}
+.order .rsi{margin-left:auto;color:#9a9aa0;font-size:13px}
+.side{font-size:9.5px;font-weight:800;padding:3px 6px;border-radius:5px}
+.side.s{background:#4a1a1a;color:#ff6b61}
+.side.b{background:#163b22;color:#4cd964}
+.success{margin-top:12px;padding:20px 14px;text-align:center;animation:pop .35s ease both}
+.success b{display:block;font-size:15px;margin:8px 0 3px}
+.success span{font-size:12.5px;color:#c7c7cc}
+.notif{position:absolute;left:8px;right:8px;top:6px;background:rgba(58,58,60,.95);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:16px;padding:10px 13px;transform:translateY(-130%);transition:transform .45s cubic-bezier(.3,1.2,.4,1)}
+.notif.show{transform:none}
+.notif .h{display:flex;justify-content:space-between;font-size:11px;color:#c7c7cc;letter-spacing:.02em;margin-bottom:3px}
+.notif p{margin:0;font-size:13px;line-height:1.35}
+
+/* ---------- today: ticket ---------- */
+.tk-nav{position:absolute;top:44px;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:center}
+.tk-nav .l{position:absolute;left:14px;font-size:14.5px;color:#e5e5ea}
+.tk-nav .t{font-weight:600;font-size:16px}
+.tk-nav .r{position:absolute;right:14px}
+.tk{position:absolute;top:88px;left:0;right:0;bottom:84px;overflow:hidden}
+.quote{display:flex;align-items:flex-start;padding:6px 12px 4px;gap:6px}
+.quote .chev{width:16px;height:16px;border-radius:50%;background:#3a3a3c;margin-top:8px;display:flex;align-items:center;justify-content:center}
+.quote .px b{display:block;color:var(--red);font-size:24px;font-weight:600}
+.quote .px span{display:block;color:var(--red);font-size:11.5px}
+.quote .px em{font-style:normal;font-size:9px;color:#c7c7cc}
+.quote .ba{margin-left:auto;display:flex;gap:22px;text-align:right}
+.quote .ba b{display:block;font-size:17px;font-weight:500;margin-top:10px}
+.quote .ba span{font-size:10.5px;color:#c7c7cc}
+.mini{display:grid;grid-template-columns:repeat(5,1fr);font-size:9.5px;color:#c7c7cc;padding:2px 12px 8px;text-align:center;row-gap:2px;border-bottom:1px solid #1c1c1e}
+.mini .r{color:var(--red)} .mini .g{color:var(--green)}
+.pills{display:flex;gap:10px;padding:10px 12px}
+.pl2{background:#2c2c2e;border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:600;display:flex;gap:6px;align-items:center}
+.pl2.buy{background:var(--green-d)}
+.tkrow{display:flex;align-items:center;height:30px;padding:0 12px;font-size:13px;color:#e5e5ea;border-radius:8px;transition:box-shadow .3s,background .3s}
+.tkrow .v{margin-left:auto;display:flex;align-items:center;gap:22px}
+.tkrow .muted{color:#6e6e73;font-size:11.5px}
+.tkrow.hi{background:#10233a;box-shadow:inset 0 0 0 1.5px #2f8cff}
+.desc{margin:10px 12px 0;padding:10px 12px}
+.desc b{display:block;font-size:13px;margin-bottom:8px}
+.desc p{margin:0;font-size:11.5px;line-height:1.4;color:#d0d0d4}
+.desc .more{text-align:center;font-size:12px;margin-top:10px}
+.flick{transition:color .2s}
+.flick.up{color:#7dffa0!important}
+
+/* ---------- today: confirm ---------- */
+.warnbox{background:var(--orange);color:#000;font-size:10.5px;line-height:1.32}
+.warnbox div{display:flex;gap:9px;padding:7px 12px;border-bottom:1px solid rgba(0,0,0,.18)}
+.warnbox div:last-child{border-bottom:0}
+.warnbox svg{flex:none;width:14px;height:14px;margin-top:1px}
+.symtab{display:grid;grid-template-columns:1.4fr repeat(4,1fr);font-size:10px;padding:8px 12px;color:#c7c7cc;row-gap:2px;border-bottom:1px solid #1c1c1e}
+.od{display:flex;justify-content:space-between;align-items:baseline;padding:10px 12px 6px}
+.od b{font-size:15px}
+.od span{font-size:12px;color:#c7c7cc}
+.gcard{margin:0 12px 8px;padding:9px 12px;background:#0d3a1c;border:1px solid #1b5e2e;border-radius:10px;font-size:11.5px;line-height:1.35}
+.icard{margin:0 12px 8px;padding:9px 12px;font-size:11.5px;line-height:1.5;color:#c7c7cc}
+.icard b{color:#fff;font-weight:500}
+
+.hint{position:relative;z-index:3;animation:hint 1.3s ease-in-out infinite}
+@keyframes hint{0%,100%{box-shadow:0 0 0 0 rgba(47,140,255,.0),0 0 0 2px rgba(47,140,255,.9)}50%{box-shadow:0 0 0 7px rgba(47,140,255,.28),0 0 0 2px rgba(47,140,255,1)}}
+.hint.nudge{animation:nudge .4s ease, hint 1.3s ease-in-out infinite .4s}
+@keyframes nudge{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+[data-at]{cursor:pointer}
+.stepinfo{font-size:12.5px;font-weight:600;color:var(--ctl-ink);opacity:.75;min-width:150px;text-align:center}
+.ctl-btn:disabled{opacity:.4;cursor:default}
+.helper{font-size:12px;opacity:.65;margin:-4px 0 8px;text-align:center}
+@media (prefers-reduced-motion: reduce){
+  .view.enter,.view.leave{animation-duration:.01s}
+}
+</style>
+</head>
+<body>
+  <div class="controls" role="toolbar" aria-label="Prototype controls">
+    <div class="seg" role="group" aria-label="Flow">
+      <button type="button" data-flow="today" aria-pressed="false">Today</button>
+      <button type="button" data-flow="new" aria-pressed="true">New · AI Strategy</button>
+    </div>
+    <button type="button" class="ctl-btn" id="back" aria-label="Previous step"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m15 5-7 7 7 7"/></svg>Back</button>
+    <button type="button" class="ctl-btn" id="restart">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Restart
+    </button>
+  </div>
+  <div class="stepinfo" id="stepinfo" aria-live="polite"></div>
+  <div class="progress" aria-hidden="true"><i id="prog"></i></div>
+  <div class="helper">Tap the highlighted spot on the phone to continue</div>
+
+  <div class="stage-wrap" id="wrap">
+    <div class="stage" id="stage">
+      <div class="caption"><span class="pill" id="pill">NEW · AI STRATEGY AGENT</span><div class="title" id="ctitle"></div></div>
+      <div class="app" id="app">
+        <div class="status"><span>9:41</span><span class="r" id="sicons"></span></div>
+        <div class="views" id="views"></div>
+        <div class="overlay" id="overlay"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(function(){
+/* ---------------- icons ---------------- */
+const S = (d, w=1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const I = {
+  signal:`<svg width="18" height="12" viewBox="0 0 18 12" fill="#fff"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg>`,
+  wifi:`<svg width="16" height="12" viewBox="0 0 16 12" fill="#fff"><path d="M8 11.5 5.6 9a3.4 3.4 0 0 1 4.8 0z"/><path d="M3.4 6.8a6.5 6.5 0 0 1 9.2 0l-1.4 1.4a4.5 4.5 0 0 0-6.4 0z"/><path d="M1.1 4.5a9.8 9.8 0 0 1 13.8 0L13.5 6a7.8 7.8 0 0 0-11 0z"/></svg>`,
+  dollarFill:`<svg width="22" height="22" viewBox="0 0 24 24"><circle cx="12" cy="12" r="11" fill="#fff"/><text x="12" y="17" text-anchor="middle" font-size="15" font-weight="800" fill="#000" font-family="Inter,sans-serif">$</text></svg>`,
+  addDoc:S('<path d="M5 3h10l4 4v14H5z"/><path d="M12 10v7M8.5 13.5h7"/>',2),
+  search:S('<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',2.2),
+  gear:S('<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>',1.8),
+  overview:S('<rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="5" rx="1"/><rect x="13" y="10" width="8" height="11" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/>'),
+  balances:S('<circle cx="12" cy="12" r="9"/><path d="M15 9c-.5-1-1.6-1.6-3-1.6-1.8 0-3 .9-3 2.2 0 3 6 1.6 6 4.6 0 1.3-1.3 2.3-3 2.3-1.5 0-2.7-.7-3.2-1.8M12 5.5v13"/>'),
+  mail:S('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'),
+  cal:S('<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>'),
+  news:S('<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/>'),
+  tv:S('<rect x="3" y="5" width="18" height="13" rx="2"/><path d="m10 9 5 2.5-5 2.5z" fill="currentColor"/><path d="M8 21h8"/>'),
+  chat:S('<path d="M4 4h16v12H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'),
+  watch:S('<path d="M3 6h9M3 11h7M3 16h5"/><path d="m16 7 1.6 3.3 3.6.5-2.6 2.5.6 3.6-3.2-1.7-3.2 1.7.6-3.6-2.6-2.5 3.6-.5z"/>'),
+  help:S('<circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.6 2.6 0 0 1 5 1c0 1.8-2.5 2.2-2.5 4M12 17.3v.2"/>'),
+  logout:S('<path d="M14 4h5v16h-5"/><path d="M10 8l-4 4 4 4M6 12h10"/>'),
+  transfer:S('<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M7 10h9l-2-2M17 15H8l2 2"/>'),
+  history:S('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4M9 10h6M9 14h6M9 18h3"/>'),
+  ai:S('<rect x="3" y="3" width="18" height="18" rx="3"/><path d="m6.5 15.5 4-4 3 2.5 4-5"/><circle cx="17.5" cy="7" r="1.4" fill="currentColor"/>'),
+  bell:S('<path d="M6 9a6 6 0 0 1 12 0c0 6 2.5 7.5 2.5 7.5h-17S6 15 6 9z" fill="currentColor"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+  orders:S('<rect x="4" y="3" width="16" height="18" rx="2" fill="currentColor"/><path d="M8 8h8M8 12h8M8 16h5" stroke="#1a1a1c"/>'),
+  trade:S('<path d="M5 3h10l4 4v14H5z" fill="currentColor"/><path d="M12 10v7M8.5 13.5h7" stroke="#1a1a1c"/>'),
+  brief:S('<rect x="3" y="7" width="18" height="13" rx="2" fill="currentColor"/><path d="M9 7V4h6v3M3 12h18" stroke="#1a1a1c"/>'),
+  dots:`<svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/></svg>`,
+  mic:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3" fill="#fff"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21"/></svg>`,
+  micSm:`<svg width="11" height="11" viewBox="0 0 24 24" fill="#fff"><rect x="8" y="2" width="8" height="13" rx="4"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4" stroke="#fff" stroke-width="2.4" fill="none"/></svg>`,
+  lock:`<svg class="lock" viewBox="0 0 24 24" fill="currentColor"><rect x="4" y="10" width="16" height="12" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.6"/></svg>`,
+  lockW:`<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2"><rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0"/></svg>`,
+  info:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.3" stroke-linecap="round"/></svg>`,
+  check:`<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#34c759" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>`,
+  chevD:`<svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.5"><path d="m6 9 6 6 6-6"/></svg>`,
+  play:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg>`,
+  pause:`<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>`
+};
+document.getElementById('sicons').innerHTML = I.signal + I.wifi + '<span class="batt"></span>';
+
+/* ---------------- helpers ---------------- */
+const $ = (s, el) => (el||document).querySelector(s);
+const h = html => { const d = document.createElement('div'); d.innerHTML = html.trim(); return d.firstElementChild; };
+const stage = $('#stage'), app = $('#app'), views = $('#views'), overlay = $('#overlay');
+
+function tapAt(el){
+  if(!el) return;
+  const a = app.getBoundingClientRect(), r = el.getBoundingClientRect();
+  const sc = a.width / 408;
+  const t = h('<div class="tap"></div>');
+  t.style.left = ((r.left + r.width/2 - a.left)/sc) + 'px';
+  t.style.top = ((r.top + r.height/2 - a.top)/sc) + 'px';
+  overlay.appendChild(t);
+  setTimeout(() => t.remove(), 700);
+}
+function setCaption(pill, text){
+  $('#pill').textContent = pill;
+  const t = $('#ctitle');
+  if(t.textContent === text) return;
+  t.style.opacity = 0;
+  setTimeout(() => { t.textContent = text; t.style.opacity = 1; }, 120);
+}
+const nav = (back, title) => `<div class="nav"><span class="back">‹ ${back}</span><span class="t">${title}</span></div>`;
+const tg = (state) => state === 'lock' ? '<span class="tg locked" aria-hidden="true"></span>' : `<button type="button" class="tg ${state?'on':''}" aria-label="Toggle"></button>`;
+
+/* ---------------- chart data ---------------- */
+function series(end, dip, noise, seed){
+  const pts = [], N = 72;
+  for(let i=0;i<=N;i++){
+    const t = i/N;
+    let v = 50000 + (end-50000)*Math.pow(t,1.9)
+      - dip*Math.exp(-Math.pow((t-.33)/.11,2))
+      + noise*(Math.sin(t*23+seed)*.6 + Math.sin(t*51+seed*2)*.4)*(.4+t);
+    if(i===0) v = 50000;
+    const x = 30 + t*282, y = 150 - (v-40000)/75000*140;
+    pts.push(x.toFixed(1)+','+y.toFixed(1));
+  }
+  return 'M'+pts.join(' L');
+}
+const pStrat = series(108500, 3500, 1300, 1.3), pSpy = series(93000, 8000, 2200, 4.1), pHold = series(98000, 12500, 3600, 2.2);
+const yOf = v => (150 - (v-40000)/75000*140).toFixed(1);
+
+/* ---------------- NEW flow scenes ---------------- */
+const NEWPILL = 'NEW · AI STRATEGY AGENT';
+const tile = (icon, label, extra='') => `<div class="tile">${extra}${I[icon]}<span>${label}</span></div>`;
+
+const NEW = [
+  /* 1 More menu */
+  () => {
+    const v = h(`<div class="view">
+      <div class="pos-head"><span class="blurbox"></span>${I.chevD}<div class="icons">${I.dollarFill}<span style="width:22px">${I.addDoc}</span><span style="width:22px">${I.search}</span></div></div>
+      <div class="cols"><span class="cb"><i></i>Symbol</span><span style="width:22px;flex:none;color:#aaa">${I.gear}</span><span>Mark</span><span>RSI</span><span style="font-size:11px;line-height:1.1">Mark<br>%Change</span></div>
+      <div class="nopos"><b>No Positions</b><p>There are no positions for the account selected. You’ll be able to analyze and stress test your portfolio or select a position for a detailed view.</p></div>
+      <div class="pl"><span>P/L Day:</span><span>$0.00</span></div>
+      <div class="sheet">
+        <div class="acct"><span class="blurbox"></span>${I.chevD}</div>
+        <div class="sw">Switch Account</div>
+        <div class="grid">
+          ${tile('overview','Overview')}${tile('balances','Balances')}${tile('mail','Messages','<span class="badge">7</span>')}${tile('cal','Calendar')}
+          ${tile('news','News')}${tile('tv','Trader TV')}${tile('chat','Chat Rooms')}${tile('watch','Watchlist')}
+          ${tile('gear','Settings')}${tile('help','Help')}${tile('logout','Logout')}${tile('transfer','Transfers')}
+          ${tile('history','History')}
+          <div class="tile ai" data-at="1.6" role="button" tabindex="0" aria-label="Open AI Strategy"><span class="new">NEW</span>${I.ai}<span>AI Strategy</span></div>
+        </div>
+        <div class="tabbar">
+          <div>${I.bell}Alerts</div><div>${I.orders}Orders</div><div>${I.trade}Trade</div><div class="on">${I.brief}Positions</div><div><span class="badge">7</span>${I.dots}More</div>
+        </div>
+      </div></div>`);
+    const ai = $('.ai', v);
+    return { pill:NEWPILL, caption:'New: AI Strategy, under More', dur:2.2, view:v, events:[
+      [0.6, () => ai.classList.add('hi')],
+      [1.6, () => tapAt(ai)]
+    ]};
+  },
+  /* 2 Voice */
+  () => {
+    const text = 'When any stock in my portfolio gets overbought, sell it, and at the same time buy a stock that’s oversold. Always keep 30% of my portfolio in cash.';
+    const words = text.split(' ');
+    let bars = '';
+    for(let i=0;i<34;i++){ const hgt = 10 + Math.abs(Math.sin(i*1.7))*20; bars += `<i style="height:${hgt.toFixed(0)}px;animation-delay:${(-(i*0.13)%0.9).toFixed(2)}s"></i>`; }
+    const v = h(`<div class="view">${nav('More','AI Strategy Agent')}
+      <div class="content">
+        <h1>Describe your strategy</h1>
+        <p class="sub">Say or type it the way you’d explain it to a friend. I’ll turn it into rules.</p>
+        <div class="segc"><div class="on">${I.micSm} Voice</div><div>Text</div></div>
+        <div class="card said"><small>YOU SAID</small><p><span class="txt"></span><span class="caret"></span></p></div>
+        <div class="wave">${bars}</div>
+        <div class="mic">${I.mic}</div>
+        <div class="listen">Listening…</div>
+      </div>
+      <div class="btns"><button type="button" class="btn blue" data-at="4.5">Done</button></div></div>`);
+    const txt = $('.txt', v);
+    const ev = words.map((w,i) => [0.3 + i*(3.7/words.length), () => { txt.textContent = words.slice(0,i+1).join(' '); }]);
+    ev.push([4.5, () => tapAt($('.btn', v))]);
+    return { pill:NEWPILL, caption:'1 · Say the strategy by voice or text', dur:5, view:v, events:ev };
+  },
+  /* 3 Rules */
+  () => {
+    const rules = [
+      ['SELL · ANY HOLDING','When a stock’s RSI(14) goes <span class="hl">above 70</span> (overbought) → sell it'],
+      ['BUY · SAME BASKET','Use the proceeds to buy the <span class="hl">most oversold</span> stock (RSI <span class="hl">below 30</span>) on your buy list'],
+      ['CASH · PORTFOLIO','Keep <span class="hl">30% in cash</span> (28–32% band) after every basket'],
+      ['TIMING','Check <span class="hl">every 15 minutes</span> in market hours; sells go first, then buys']
+    ];
+    const v = h(`<div class="view">${nav('Back','Your Strategy')}
+      <div class="content">
+        <h1>Here’s what I understood</h1>
+        <p class="sub">4 rules. Check them before I assess the strategy.</p>
+        ${rules.map((r,i) => `<div class="card rule" style="animation-delay:${(0.35+i*0.32).toFixed(2)}s"><span class="num">${i+1}</span><div><small>${r[0]}</small><p>${r[1]}</p></div></div>`).join('')}
+      </div>
+      <div class="btns"><button type="button" class="btn outline">Edit</button><button type="button" class="btn green" data-at="2.9">Confirm rules</button></div></div>`);
+    return { pill:NEWPILL, caption:'2 · Agent turns it into rules; you confirm', dur:3.5, view:v, events:[
+      [2.9, () => tapAt($('.btn.green', v))]
+    ]};
+  },
+  /* 4 Strategy check */
+  () => {
+    const must = ['Max 20% of portfolio in one stock','Pause if portfolio drops 5% in a day','Ask me before baskets over $5,000','Max 3 baskets, 10 orders a day','Limit orders, market hours only'];
+    const v = h(`<div class="view">${nav('Rules','Strategy Check')}
+      <div class="content"><div class="scroller">
+        <h1>Assessment</h1>
+        <div class="card assess">
+          <div><span class="ok">✓</span>Rules don’t conflict with each other</div>
+          <div><span class="ok">✓</span>Works in a cash account, no margin needed</div>
+          <div><span class="warn">!</span>Buys need a list: I’ll only buy oversold stocks from your holdings and watchlist</div>
+        </div>
+        <div class="sec">MUST-HAVE GUARDRAILS</div>
+        <div class="card list">${must.map(m => `<div class="row"><span>${m} ${I.lock}</span>${tg('lock')}</div>`).join('')}</div>
+        <div class="sec">OPTIONAL GUARDRAILS</div>
+        <div class="card list">
+          <div class="row"><span>No rebuy within 5 days of a sale</span>${tg(false)}</div>
+          <div class="row"><span>Skip stocks with earnings in 3 days</span>${tg(false)}</div>
+          <div class="row"><span>Weekly report vs SPY</span>${tg(true)}</div>
+        </div>
+      </div></div>
+      <div class="btns"><button type="button" class="btn blue" data-at="3.4">Run backtest</button></div></div>`);
+    const first = v.querySelectorAll('.list')[1].querySelector('.tg');
+    return { pill:NEWPILL, caption:'3 · Agent adds must-have guardrails', dur:4, view:v, events:[
+      [1.0, () => { tapAt(first); first.classList.add('on'); }],
+      [2.0, () => { $('.scroller', v).style.transform = 'translateY(-150px)'; }],
+      [3.4, () => tapAt($('.btn', v))]
+    ]};
+  },
+  /* 5 Backtest */
+  () => {
+    const v = h(`<div class="view">${nav('Check','Backtest')}
+      <div class="content">
+        <h1>Jan 2021 – Oct 2026</h1>
+        <p class="sub">Your rules and guardrails, replayed on past prices from a $50,000 start.</p>
+        <div class="card chart">
+          <svg viewBox="0 0 320 172" role="img" aria-label="Backtest chart: your strategy ends highest, above SPY and holding">
+            <defs><clipPath id="cl"><rect class="clip-r" x="28" y="0" width="290" height="172"/></clipPath></defs>
+            ${[50000,75000,100000].map(k => `<line x1="30" x2="312" y1="${yOf(k)}" y2="${yOf(k)}" stroke="#2c2c2e" stroke-width=".6"/><text class="ax" x="4" y="${(+yOf(k)-3)}">$${k/1000}K</text>`).join('')}
+            <g clip-path="url(#cl)" fill="none" stroke-linejoin="round" stroke-linecap="round">
+              <path d="${pHold}" stroke="#9a9aa0" stroke-width="1.2" stroke-dasharray="3 3"/>
+              <path d="${pSpy}" stroke="#2f8cff" stroke-width="1.8"/>
+              <path d="${pStrat}" stroke="#34c759" stroke-width="2"/>
+            </g>
+            ${[['2021',30],['2023',125],['2025',220],['2026',300]].map(a => `<text class="ax" x="${a[1]}" y="166">${a[0]}</text>`).join('')}
+          </svg>
+          <div class="legend"><span><i style="background:#34c759"></i>Your strategy</span><span><i style="background:#2f8cff"></i>SPY</span><span><i style="background:repeating-linear-gradient(90deg,#9a9aa0 0 3px,transparent 3px 5px)"></i>Your portfolio, hold</span></div>
+        </div>
+        <div class="stats">
+          <div class="card stat"><small>Total return</small><b style="color:#34c759">+118%</b><em>SPY +84% · hold +95%</em></div>
+          <div class="card stat"><small>Worst drop</small><b>−12%</b><em>SPY −24% · hold −33%</em></div>
+          <div class="card stat"><small>Trades placed</small><b>164</b><em>about 2 a month</em></div>
+          <div class="card stat"><small>Average cash</small><b>30%</b><em>as you asked</em></div>
+        </div>
+        <p class="disc">Illustrative demo data. A backtest is hypothetical and past performance does not guarantee future results.</p>
+      </div>
+      <div class="btns"><button type="button" class="btn outline">Adjust</button><button type="button" class="btn green" data-at="3.9">Continue</button></div></div>`);
+    return { pill:NEWPILL, caption:'4 · Backtest against SPY', dur:4.5, view:v, events:[
+      [2.2, () => $('.stats', v).classList.add('show')],
+      [3.9, () => tapAt($('.btn.green', v))]
+    ]};
+  },
+  /* 6 Activate */
+  () => {
+    const v = h(`<div class="view">${nav('Backtest','Activate')}
+      <div class="content">
+        <h1>Ready to go live?</h1>
+        <div class="card kv" style="margin-top:12px">
+          <div class="row">Account<b>••••</b></div>
+          <div class="row">Capital for strategy<b>$50,000</b></div>
+          <div class="row">Rules<b>4</b></div>
+          <div class="row">Guardrails<b>5 required · 2 optional</b></div>
+        </div>
+        <div class="sec">HOW SHOULD THE AGENT TRADE?</div>
+        <div class="card opt sel"><b>Ask me to approve each basket</b><span>One tap approves all orders the agent proposes at once</span></div>
+        <div class="card opt dis"><b>Trade automatically within guardrails</b><span>Available after 30 days of approved trading</span></div>
+      </div>
+      <div class="btns"><button type="button" class="btn green" data-at="0.5">Activate strategy</button></div></div>`);
+    const btn = $('.btn', v);
+    let fid;
+    return { pill:NEWPILL, caption:'5 · Confirm once to go live', dur:2.8, view:v, events:[
+      [0.5, () => tapAt(btn)],
+      [0.7, () => { overlay.appendChild(h('<div class="dimmer"></div>')); fid = h('<div class="faceid" role="status"><div class="ring"></div><span>Face ID</span></div>'); overlay.appendChild(fid); }],
+      [1.5, () => { fid.classList.add('ok'); $('.ring', fid).innerHTML = I.check; }],
+      [2.1, () => { overlay.innerHTML = ''; btn.className = 'btn done'; btn.textContent = '✓ Strategy is live'; $('.content', v).style.opacity = .55; }]
+    ]};
+  },
+  /* 7 Live */
+  () => {
+    const v = h(`<div class="view">${nav('More','AI Strategy Agent')}
+      <div class="content">
+        <div class="live"><i></i>LIVE</div>
+        <h1 class="tight">RSI Swap + 30% Cash</h1>
+        <p class="sub">The agent watches your rules all day. You approve the trades.</p>
+        <div class="card kv">
+          <div class="row">Strategy value<b>$50,000</b></div>
+          <div class="row">Cash<b>30.4%</b></div>
+          <div class="row">Next check<b>Every 15 min, 9:30–4:00 ET</b></div>
+        </div>
+        <div class="card basket"><small>BASKET READY · 2 ORDERS</small>
+          <div class="order"><span class="side s">SELL</span>NVDA × 12<span class="rsi">RSI 76, overbought</span></div>
+          <div class="order"><span class="side b">BUY</span>XLE × 25<span class="rsi">RSI 27, oversold</span></div>
+        </div>
+        <div class="slot"></div>
+      </div>
+      <div class="btns"><button type="button" class="btn outline dim">Review</button><button type="button" class="btn green dim" data-at="3.6">Approve both</button></div></div>`);
+    let n;
+    return { pill:NEWPILL, caption:'6 · Sell overbought, buy oversold: 1 tap', dur:7.5, view:v, events:[
+      [0.35, () => { n = h('<div class="notif" role="status"><div class="h"><span>AI STRATEGY AGENT</span><span>now</span></div><p><b>2 orders ready.</b> Sell NVDA ×12 (overbought), buy XLE ×25 (oversold). Cash stays at 30%. Approve both?</p></div>'); overlay.appendChild(n); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('show'))); }],
+      [1.8, () => n && n.classList.remove('show')],
+      [2.0, () => { $('.basket', v).classList.add('show'); v.querySelectorAll('.btn').forEach(b => b.classList.remove('dim')); }],
+      [3.6, () => tapAt($('.btn.green', v))],
+      [3.9, () => { $('.btns', v).style.opacity = 0; $('.slot', v).appendChild(h(`<div class="card success" role="status">${I.check}<b>2 orders sent together</b><span>Cash stays at 30%. Next report: Friday vs SPY.</span></div>`)); }]
+    ]};
+  }
+];
+
+/* ---------------- TODAY flow scenes ---------------- */
+const TODAYPILL = 'TODAY';
+const TODAY = [
+  () => {
+    const v = h(`<div class="view">
+      <div class="tk-nav"><span class="l">Close</span><span class="t">Buy PLTR</span><span class="r" style="width:22px">${I.gear}</span></div>
+      <div class="tk">
+        <div class="quote">
+          <span class="chev">${I.chevD}</span>
+          <div class="px"><b>151.25</b><span>▼ −5.42 (−3.46%)</span><em>M ±5.178</em></div>
+          <div class="ba">
+            <div><b class="flick bid" style="color:#34c759">151.19</b><span>Bid Size: <i class="bsz" style="font-style:normal">181</i></span></div>
+            <div><b class="flick ask" style="color:#ff453a">151.44</b><span>Ask Size: <i class="asz" style="font-style:normal">89</i></span></div>
+          </div>
+        </div>
+        <div class="mini">
+          <span>Last</span><span>Net Chng</span><span>Open</span><span>Bid</span><span>Ask</span>
+          <span class="r">151.25</span><span class="r">−5.42</span><span>—</span><span class="g">151.19</span><span class="r">151.44</span>
+          <span></span><span></span><span></span><span>Size: 181</span><span>Size: 89</span>
+        </div>
+        <div class="pills"><span class="pl2 buy">Buy ⇄</span><span class="pl2">Limit ${I.chevD}</span><span class="pl2">GTC EXTO ${I.chevD}</span></div>
+        <div class="tkrow lim" data-at="4.4" role="button" tabindex="0" aria-label="Lower the limit price">Limit<span class="v">${I.lockW}<span>−</span><b class="limv" style="font-weight:500">151.44</b><span>+</span></span></div>
+        <div class="tkrow shr" data-at="4.9" role="button" tabindex="0" aria-label="Set shares">Shares ▾<span class="v"><span>−</span><b style="font-weight:500;margin:0 30px">1</b><span>+</span></span></div>
+        <div class="tkrow">Cost of Trade <span style="width:14px;margin-left:6px;display:inline-flex">${I.info}</span><span class="v cost">$151.44</span></div>
+        <div class="tkrow">Instruction<span class="v muted">NONE</span></div>
+        <div class="tkrow">Account<span class="v">••••</span></div>
+        <div class="card desc"><b>Order Description</b><p>tIP BUY +1 PLTR at <span class="dv">151.44</span> or better. Note that order price is at ‘unlocked’ mode (opened padlock)…</p><div class="more">Show More</div></div>
+      </div>
+      <div class="btns"><button type="button" class="btn outline">More</button><button type="button" class="btn green" data-at="5.6">Review</button></div></div>`);
+    const bid = $('.bid', v), ask = $('.ask', v);
+    const ev = [];
+    const bids = ['151.19','151.21','151.18','151.19','151.17','151.19','151.20','151.19','151.11'];
+    const asks = ['151.44','151.42','151.44','151.45','151.44','151.43','151.44','151.44','151.40'];
+    bids.forEach((b,i) => ev.push([0.5 + i*0.6, () => {
+      bid.textContent = b; ask.textContent = asks[i];
+      bid.classList.add('up'); setTimeout(() => bid.classList.remove('up'), 220);
+      $('.asz', v).textContent = [89,59,89,148,89,59,89,89,148][i];
+    }]));
+    ev.push([4.0, () => { setCaption(TODAYPILL, 'Set price and shares by hand'); $('.lim', v).classList.add('hi'); }]);
+    ev.push([4.4, () => { tapAt($('.limv', v)); $('.limv', v).textContent = '151.43'; $('.cost', v).textContent = '$151.43'; $('.dv', v).textContent = '151.43'; }]);
+    ev.push([4.9, () => { $('.lim', v).classList.remove('hi'); $('.shr', v).classList.add('hi'); tapAt($('.shr b', v)); }]);
+    ev.push([5.3, () => $('.shr', v).classList.remove('hi')]);
+    ev.push([5.6, () => tapAt($('.btn.green', v))]);
+    ev.sort((a,b) => a[0]-b[0]);
+    return { pill:TODAYPILL, caption:'One order ticket per stock', dur:6, view:v, events:ev };
+  },
+  () => {
+    const v = h(`<div class="view">
+      <div class="tk-nav"><span class="l" style="color:#fff">‹ Edit</span><span class="t">Order Confirmation</span></div>
+      <div class="tk">
+        <div class="warnbox">
+          <div>${I.info}<span>You do not have enough available cash/buying power for this order.</span></div>
+          <div>${I.info}<span>This buy order was accepted without sufficient settled funds to trade in your account. If you subsequently sell this security without first delivering sufficient cash by settlement date, you may incur a trading restriction requiring settled cash up front for future purchases.</span></div>
+          <div>${I.info}<span>Extended Hours Session orders are subject to the risks outlined in the Extended Hours Disclosure</span></div>
+        </div>
+        <div class="symtab">
+          <span>Symbol</span><span>Last</span><span>Net Chng</span><span>Open</span><span>Bid</span>
+          <span style="color:#fff">PLTR</span><span style="color:#ff453a">151.25</span><span style="color:#ff453a">−5.42</span><span>—</span><span style="color:#34c759">151.19</span>
+          <span style="color:#ff453a;font-size:8.5px">PALANTIR TECH…</span><span style="color:#ff453a">−5.42</span><span></span><span></span><span>Size: 118</span>
+        </div>
+        <div class="od"><b>Order Details</b><span>SINGLE ORDER</span></div>
+        <div class="gcard">BUY +1 PLTR @151.43 LMT GTC+EXTENDED OVERNIGHT [TO OPEN]</div>
+        <div class="card icard">Cost of Trade including commissions<br><b>$151.43 + $0.00 = $151.43</b></div>
+        <div class="card icard">Buying Power Effect<br><b>($151.43)</b><br>Resulting Buying Power for Stock<br><b>($151.43)</b><br>Resulting Buying Power for Options<br><b>($151.43)</b></div>
+      </div>
+      <div class="btns"><button type="button" class="btn outline">Save</button><button type="button" class="btn green" data-at="3.1">Send</button></div></div>`);
+    return { pill:TODAYPILL, caption:'Send one order, then repeat for each stock', dur:4, view:v, events:[
+      [3.1, () => tapAt($('.btn.green', v))]
+    ]};
+  }
+];
+
+/* ---------------- engine (click-through) ---------------- */
+const FLOWS = { new: NEW, today: TODAY };
+let flow = 'new', idx = 0, t = 0, fired = 0, last = null, sc = null, gates = [], gi = 0;
+
+function start(i){
+  idx = i; t = 0; fired = 0; gi = 0;
+  overlay.innerHTML = '';
+  sc = FLOWS[flow][i]();
+  setCaption(sc.pill, sc.caption);
+  const old = views.lastElementChild;
+  if(old){ old.classList.remove('enter'); old.classList.add('leave'); setTimeout(() => old.remove(), 340); }
+  sc.view.classList.add('enter');
+  sc.view.addEventListener('animationend', e => { if(e.target === sc.view) sc.view.classList.remove('enter'); });
+  views.appendChild(sc.view);
+  gates = [...sc.view.querySelectorAll('[data-at]')].map(el => ({ el, at: parseFloat(el.dataset.at) })).sort((x,y) => x.at - y.at);
+  const n = FLOWS[flow].length;
+  $('#stepinfo').textContent = `${flow === 'new' ? 'New · AI Strategy' : 'Today'}: step ${i+1} of ${n}`;
+  $('#prog').style.width = ((i+1)/n*100) + '%';
+  $('#back').disabled = i === 0;
+}
+function pending(){ return gi < gates.length ? gates[gi] : null; }
+function runEvents(){
+  const ev = sc.events;
+  while(fired < ev.length && ev[fired][0] <= t){ const f = ev[fired][1]; fired++; f(); }
+}
+function tick(now){
+  if(last == null) last = now;
+  const dt = Math.min((now - last)/1000, 0.1); last = now;
+  if(sc){
+    t += dt;
+    const g = pending();
+    if(g && t >= g.at){
+      t = g.at - 0.001;
+      if(!g.el.classList.contains('hint')) g.el.classList.add('hint');
+    }
+    runEvents();
+    if(!pending() && t >= sc.dur){
+      const n = FLOWS[flow].length;
+      if(idx < n - 1) start(idx + 1);
+      else if(flow === 'today') start(0); // fresh ticket: repeat for the next stock
+      else t = sc.dur; // hold on the last screen
+    }
+  }
+  requestAnimationFrame(tick);
+}
+function pass(g){
+  g.el.classList.remove('hint','nudge');
+  t = g.at; gi++;
+  runEvents();
+}
+
+app.addEventListener('click', e => {
+  const tgl = e.target.closest('button.tg');
+  if(tgl){ tgl.classList.toggle('on'); return; }
+  const g = pending();
+  if(!g) return;
+  const el = e.target.closest('[data-at]');
+  if(el && el === g.el){
+    // let any timed animation before this gate finish instantly
+    if(t < g.at) { t = g.at - 0.001; runEvents(); }
+    pass(g);
+  } else {
+    // wrong spot: point at the right one
+    g.el.classList.add('hint');
+    g.el.classList.remove('nudge'); void g.el.offsetWidth; g.el.classList.add('nudge');
+  }
+});
+app.addEventListener('keydown', e => { if(e.key === 'Enter' && e.target.matches('[data-at][role="button"]')) e.target.click(); });
+
+function setFlow(f){
+  flow = f;
+  document.querySelectorAll('[data-flow]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.flow === f)));
+  start(0);
+}
+document.querySelectorAll('[data-flow]').forEach(b => b.addEventListener('click', () => setFlow(b.dataset.flow)));
+$('#back').addEventListener('click', () => { if(idx > 0) start(idx - 1); });
+$('#restart').addEventListener('click', () => start(0));
+document.addEventListener('keydown', e => {
+  if(e.target.closest('button')) return;
+  if(e.key === 'ArrowLeft' && idx > 0) start(idx - 1);
+  if(e.key === 'ArrowRight' || e.code === 'Space'){ e.preventDefault(); const g = pending(); if(g) g.el.click(); }
+});
+
+/* scale to fit */
+function fit(){
+  const ctl = document.querySelector('.controls').offsetHeight + 60;
+  const s = Math.min((innerHeight - ctl - 26) / 960, (innerWidth - 28) / 408, 1.15);
+  stage.style.transform = `scale(${s})`;
+  const w = $('#wrap'); w.style.width = (408*s) + 'px'; w.style.height = (960*s) + 'px';
+}
+addEventListener('resize', fit); fit();
+
+start(0);
+requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
