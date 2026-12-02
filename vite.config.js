@@ -7,6 +7,7 @@ module.exports = defineConfig({
       input: {
         index: resolve(__dirname, "index.html"),
         v1: resolve(__dirname, "v1.html"),
+        v6video: resolve(__dirname, "v6video.html"),
       },
     },
   },
