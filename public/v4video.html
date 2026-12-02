@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>NVDA News Agent prototype v5</title>
+<title>NVDA News Agent prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -55,8 +55,8 @@ body{background:var(--page);color:var(--page-ink);font-family:Inter,system-ui,-a
 .ch:hover .lab{color:var(--page-ink)}
 .timer{flex:none;font-size:13px;font-weight:600;font-variant-numeric:tabular-nums;color:var(--ink2);min-width:74px;text-align:right}
 button:focus-visible{outline:2px solid #2f8cff;outline-offset:2px}
-@media (min-width:1281px){ .ch{min-width:78px} }
-@media (max-width:1280px){ .ch:not(.on) .lab .t{display:none} }
+@media (min-width:1101px){ .ch{min-width:92px} }
+@media (max-width:1100px){ .ch:not(.on) .lab .t{display:none} }
 @media (max-width:560px){ .bar{gap:8px;padding-left:12px;padding-right:12px} .timer{display:none} .ch .lab .t{display:none} .chapters{gap:3px} }
 
 /* ---------- phone tokens ---------- */
@@ -326,47 +326,6 @@ h1.tight{margin-top:4px}
 .out{padding:11px 14px}
 .out b{display:block;font-size:14.5px;margin-bottom:4px}
 .out p{margin:0;font-size:13px;color:#9a9aa0;line-height:1.4}
-.checking{flex:1;height:46px;border-radius:10px;background:#15263b;color:#cfe0f5;font-size:14.5px;display:flex;align-items:center;justify-content:center;gap:10px;animation:fade .25s ease both}
-.checking .spin{width:15px;height:15px;border-radius:50%;border:2px solid #4a6a8f;border-top-color:#9cc8ff;animation:spin .8s linear infinite}
-.kv .row b.neg{color:#ff5f52;font-weight:700}
-.hs .row{height:32px}
-.found{margin-top:10px;padding:10px 14px 11px;border-left:3px solid #2f8cff;border-radius:4px 12px 12px 4px}
-.found small{display:block;font-size:10.5px;font-weight:700;color:#5aa6ff;letter-spacing:.04em;margin-bottom:4px}
-.found p{margin:0;font-size:13.5px;line-height:1.42}
-.miss{padding:9px 12px 10px;margin-bottom:9px;opacity:0;transform:translateY(8px);transition:all .4s}
-.miss.show{opacity:1;transform:none}
-.miss small{display:block;font-size:9.5px;font-weight:700;color:#f5b84a;letter-spacing:.04em}
-.miss>b{display:block;font-size:13.5px;margin:1px 0 4px}
-.mchart{display:block;width:100%;height:auto}
-.mchart .mk{opacity:0}
-.miss.show .clip-r{animation:grow 1.1s cubic-bezier(.4,.1,.3,1) forwards}
-.miss .clip-r{animation:none}
-.miss.show .mk{animation:fade .3s ease reverse both}
-@keyframes mkin{from{opacity:0}to{opacity:1}}
-.miss.show .mk{animation:mkin .3s ease forwards}
-.mout{opacity:0;transition:opacity .35s .9s}
-.miss.show .mout{opacity:1}
-.mout em{display:block;font-style:normal;color:#ff5f52;font-weight:700;font-size:13px;margin-top:2px}
-.mout span{display:block;font-size:11.5px;color:#9a9aa0;line-height:1.35}
-.way{display:flex;gap:10px;padding:9px 12px;margin-bottom:8px;border:1.5px solid transparent;transition:background .3s,border-color .3s}
-.way .radio{flex:none;width:15px;height:15px;border-radius:50%;border:1.5px solid #8e8e93;margin-top:2px;position:relative}
-.way.sel{background:#0f2238;border-color:#2f6fbf}
-.way.sel .radio{border-color:#5aa6ff}
-.way.sel .radio::after{content:"";position:absolute;inset:2.5px;border-radius:50%;background:#5aa6ff}
-.way>div{flex:1}
-.wt{display:flex;justify-content:space-between;align-items:baseline}
-.wt b{font-size:14px}
-.wt em{font-style:normal;font-weight:700;font-size:13.5px}
-.wt em.neg{color:#ff5f52} .wt em.pos{color:#34c759}
-.way p{margin:2px 0 3px;font-size:12.5px;line-height:1.35}
-.way>div>span:last-child{font-size:11px;color:#8e8e93;line-height:1.35;display:block}
-.rec{display:inline-block;font-size:8.5px;font-weight:800;color:#4cd964;background:#163b22;border-radius:4px;padding:1px 5px;margin-bottom:3px;letter-spacing:.03em}
-.notebox{padding:9px 12px;font-size:12px;line-height:1.4;color:#c7c7cc;border-left:3px solid #f5a623;border-radius:4px 12px 12px 4px}
-.notebox b{color:#f5b84a}
-.rule.chg{background:#0f2238;box-shadow:inset 0 0 0 1.5px #2f6fbf}
-.chgb{display:inline-block;background:#2f8cff;color:#fff;font-size:8.5px;font-weight:800;border-radius:4px;padding:1px 5px;margin-left:5px;vertical-align:1px;letter-spacing:.03em}
-.def{margin-top:0}
-.clock{margin-top:0}
 @media (prefers-reduced-motion: reduce){
   .view.enter,.view.leave{animation-duration:.01s}
 }
@@ -476,26 +435,6 @@ const yOf = v => (150 - (v-40000)/75000*140).toFixed(1);
 const NEWPILL = 'NEW · AI STRATEGY AGENT';
 const tile = (icon, label, extra='') => `<div class="tile">${extra}${I[icon]}<span>${label}</span></div>`;
 const live = `<div class="live"><i></i>LIVE · NVDA NEWS WATCH</div>`;
-const govDef = `<b>Government source</b> = a US agency, a congressional committee, or a filing with a regulator (SEC). Anonymous reports never trigger a trade.`;
-let chartId = 0;
-function miniChart(pts, shade, marks){
-  const id = 'mc' + (++chartId);
-  const W = 300, H = 62, X = p => (p/100*W).toFixed(1), Y = v => v.toFixed(1);
-  const lo = Math.min(...pts), hi = Math.max(...pts);
-  pts = pts.map(v => 6 + (v - lo) / (hi - lo) * 46);
-  const n = pts.length;
-  const d = pts.map((v,i) => `${i?'L':'M'}${X(i/(n-1)*100)},${Y(v)}`).join(' ');
-  const yAt = x => { const f = x/100*(n-1), i = Math.floor(f), r = f - i; return i >= n-1 ? pts[n-1] : pts[i]*(1-r) + pts[i+1]*r; };
-  const sh = shade ? `<rect x="${X(shade[0])}" y="0" width="${X(shade[1]-shade[0])}" height="${H}" fill="rgba(255,69,58,.13)" rx="2"/>` : '';
-  const mk = marks.map(m => {
-    const y = yAt(m.x), col = {r:'#ff5f52',g:'#34c759',y:'#f5b84a'}[m.c];
-    const ty = m.up ? y - 7 : y + 13;
-    const anchor = m.x > 70 ? 'end' : 'start';
-    const tx = m.x > 70 ? +X(m.x) + 2 : +X(m.x) - 4;
-    return `<g class="mk" style="animation-delay:${m.d||1.1}s"><circle cx="${X(m.x)}" cy="${Y(y)}" r="3.6" fill="${col}" stroke="#1c1c1e" stroke-width="1.5"/><text x="${tx}" y="${Y(ty)}" fill="${col}" font-size="8.5" font-weight="700" text-anchor="${anchor}">${m.t}</text></g>`;
-  }).join('');
-  return `<svg viewBox="-6 -4 ${W+12} ${H+10}" class="mchart" aria-hidden="true"><defs><clipPath id="${id}"><rect class="clip-r" x="-6" y="-4" width="${W+12}" height="${H+10}"/></clipPath></defs>${sh}<path d="${d}" clip-path="url(#${id})" fill="none" stroke="#e5e5ea" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"/>${mk}</svg>`;
-}
 
 const NEW = [
   /* 1 More menu */
@@ -513,16 +452,16 @@ const NEW = [
           ${tile('news','News')}${tile('tv','Trader TV')}${tile('chat','Chat Rooms')}${tile('watch','Watchlist')}
           ${tile('gear','Settings')}${tile('help','Help')}${tile('logout','Logout')}${tile('transfer','Transfers')}
           ${tile('history','History')}
-          <div class="tile ai" data-at="2.2" role="button" tabindex="0" aria-label="Open AI Strategy"><span class="new">NEW</span>${I.ai}<span>AI Strategy</span></div>
+          <div class="tile ai" data-at="2.3" role="button" tabindex="0" aria-label="Open AI Strategy"><span class="new">NEW</span>${I.ai}<span>AI Strategy</span></div>
         </div>
         <div class="tabbar">
           <div>${I.bell}Alerts</div><div>${I.orders}Orders</div><div>${I.trade}Trade</div><div class="on">${I.brief}Positions</div><div><span class="badge">7</span>${I.dots}More</div>
         </div>
       </div></div>`);
     const ai = $('.ai', v);
-    return { caption:'1 · Open AI Strategy from the More menu', dur:2.8, view:v, events:[
-      [0.7, () => ai.classList.add('hi')],
-      [2.2, () => tapAt(ai)]
+    return { pill:NEWPILL, caption:'1 · Open AI Strategy from the More menu', dur:3, view:v, events:[
+      [0.8, () => ai.classList.add('hi')],
+      [2.3, () => tapAt(ai)]
     ]};
   },
   /* 2 Holdings */
@@ -532,14 +471,14 @@ const NEW = [
         <h1>Start with what you own</h1>
         <p class="sub">The agent works on your current holdings. No new account and no new money.</p>
         <div class="card kv rin" style="animation-delay:.3s"><div class="row">Account<b>••••</b></div></div>
-        <div class="card kv rin" style="margin-top:8px;animation-delay:.6s">
+        <div class="card kv rin" style="margin-top:8px;animation-delay:.65s">
           <div class="row" style="color:#fff;font-weight:700;height:40px">NVDA · NVIDIA<b style="font-weight:700">100 shares</b></div>
           <div class="row" style="color:#fff">Cash available<b>Yes</b></div>
         </div>
       </div>
-      <div class="btns"><button type="button" class="btn blue" data-at="2.6">Use my NVDA position</button></div></div>`);
-    return { caption:'2 · Start from the stock you own: 100 NVDA', dur:3.1, view:v, events:[
-      [2.6, () => tapAt($('.btn', v))]
+      <div class="btns"><button type="button" class="btn blue" data-at="2.9">Use my NVDA position</button></div></div>`);
+    return { pill:NEWPILL, caption:'2 · Start from the stock you own: 100 NVDA', dur:3.5, view:v, events:[
+      [2.9, () => tapAt($('.btn', v))]
     ]};
   },
   /* 3 Voice */
@@ -558,14 +497,14 @@ const NEW = [
         <div class="mic">${I.mic}</div>
         <div class="listen">Listening…</div>
       </div>
-      <div class="btns"><button type="button" class="btn blue" data-at="6.0">Done</button></div></div>`);
+      <div class="btns"><button type="button" class="btn blue" data-at="7.3">Done</button></div></div>`);
     const txt = $('.txt', v);
-    const ev = words.map((w,i) => [0.3 + i*(4.6/words.length), () => { txt.textContent = words.slice(0,i+1).join(' '); }]);
-    ev.push([5.1, () => { $('.wave', v).classList.add('flat'); $('.mic', v).classList.add('still'); $('.listen', v).textContent = 'Got it.'; const c = $('.caret', v); if(c) c.remove(); }]);
-    ev.push([6.0, () => tapAt($('.btn', v))]);
-    return { caption:'3 · Say the strategy by voice', dur:6.5, view:v, events:ev };
+    const ev = words.map((w,i) => [0.3 + i*(5.5/words.length), () => { txt.textContent = words.slice(0,i+1).join(' '); }]);
+    ev.push([6.2, () => { $('.wave', v).classList.add('flat'); $('.mic', v).classList.add('still'); $('.listen', v).textContent = 'Got it.'; const c = $('.caret', v); if(c) c.remove(); }]);
+    ev.push([7.3, () => tapAt($('.btn', v))]);
+    return { pill:NEWPILL, caption:'3 · Say the strategy by voice', dur:8, view:v, events:ev };
   },
-  /* 4 Rules → checking */
+  /* 4 Rules */
   () => {
     const rules = [
       ['WATCH','Follow news on Nvidia and its CEO about <span class="hl">politics and national security</span>: export rules, probes, leadership'],
@@ -576,102 +515,15 @@ const NEW = [
       <div class="content">
         <h1>Here’s what I’ll do</h1>
         <p class="sub">One strategy, 3 rules, on your 100 NVDA shares.</p>
-        ${rules.map((r,i) => `<div class="card rule" style="animation-delay:${(0.3+i*0.35).toFixed(2)}s"><span class="num">${i+1}</span><div><small>${r[0]}</small><p>${r[1]}</p></div></div>`).join('')}
-        <div class="card def rin" style="animation-delay:1.45s">${govDef}</div>
+        ${rules.map((r,i) => `<div class="card rule" style="animation-delay:${(0.35+i*0.4).toFixed(2)}s"><span class="num">${i+1}</span><div><small>${r[0]}</small><p>${r[1]}</p></div></div>`).join('')}
+        <div class="card def rin" style="animation-delay:1.7s"><b>Government source</b> = a US agency, a congressional committee, or a filing with a regulator (SEC). Anonymous reports never trigger a trade.</div>
       </div>
-      <div class="btns"><button type="button" class="btn outline">Edit</button><button type="button" class="btn green" data-at="2.9">Confirm rules</button></div></div>`);
-    return { caption:'4 · The agent turns it into 3 rules', dur:4.6, view:v, events:[
-      [2.9, () => tapAt($('.btn.green', v))],
-      [3.1, () => { $('.btns', v).innerHTML = '<div class="checking" role="status"><span class="spin"></span>Checking it against past Nvidia news…</div>'; }]
+      <div class="btns"><button type="button" class="btn outline">Edit</button><button type="button" class="btn green" data-at="4.4">Confirm rules</button></div></div>`);
+    return { pill:NEWPILL, caption:'4 · The agent turns it into 3 rules', dur:5, view:v, events:[
+      [4.4, () => tapAt($('.btn.green', v))]
     ]};
   },
-  /* 5 Heads-up */
-  () => {
-    const rows = [['Government-source headlines','14',''],['Sells your rules would make','6',''],['Sells that cost you money','3 of 6','neg'],['vs just holding NVDA','−31 pts','neg']];
-    const v = h(`<div class="view">${nav('Rules','Your Strategy')}
-      <div class="content">
-        <h1>Heads-up: this might not have worked</h1>
-        <p class="sub">I replayed your 3 rules on 2 years of government-source news about Nvidia (Oct 2023 – Oct 2025).</p>
-        <div class="card kv hs">${rows.map((r,i) => `<div class="row rin" style="animation-delay:${(0.3+i*0.25).toFixed(2)}s">${r[0]}<b class="${r[2]}">${r[1]}</b></div>`).join('')}</div>
-        <div class="card found rin" style="animation-delay:1.6s"><small>WHAT I FOUND</small><p>Selling on bad news did protect you twice. But <span class="hl">3 times it cost you</span>: NVDA kept rising while you were out, or the price dropped before a sell could fill.</p></div>
-        <p class="disc rin" style="animation-delay:2s">Mock backtest: values are illustrative. Past results don’t predict future returns.</p>
-      </div>
-      <div class="btns"><button type="button" class="btn blue" data-at="4.4">Show me where it didn’t work</button></div></div>`);
-    return { caption:'5 · The agent checks it against history', dur:5, view:v, events:[
-      [4.4, () => tapAt($('.btn', v))]
-    ]};
-  },
-  /* 6 Where it didn't work */
-  () => {
-    const cards = [
-      { src:'OCT 17 ’23 · COMMERCE DEPT', t:'US tightens AI chip export rules',
-        chart: miniChart([30,31,33,34,35,34,32,30,29,28,28,27,26,24,22,21], [7,100], [{x:7,c:'r',t:'SOLD $44',d:.5}]),
-        out:'Stuck out: missed +28%', d:'No good government news followed, so you sat out the climb to ~$56.' },
-      { src:'JAN 13 ’25 · COMMERCE DEPT', t:'New AI chip export rule announced',
-        chart: miniChart([30,34,40,39,37,38,36,35,34,32,30,26,24,24,25,27], [12,76], [{x:12,c:'r',t:'SOLD $133',d:.5},{x:76,c:'g',t:'BOUGHT $147',up:true,d:1.4}]),
-        out:'Whipsaw: bought back 10% higher', d:'A White House AI announcement 6 days later counted as good news.' },
-      { src:'APR 15 ’25 · NVIDIA SEC FILING', t:'License now needed for H20 chips to China',
-        chart: miniChart([28,28,36,38,37,37,36,35,34,33,32,31,29,27,24,20], [13,100], [{x:6,c:'y',t:'FILED',up:true,d:.4},{x:13,c:'r',t:'SOLD $105',d:.7}]),
-        out:'Too late: the drop came first', d:'Filed after the close. NVDA opened −7% before any sell could fill.' }
-    ];
-    const v = h(`<div class="view">${nav('Heads-up','Backtest')}
-      <div class="content">
-        <h1>3 times it didn’t work</h1>
-        <p class="sub">Prices are NVDA’s split-adjusted closes, rounded.</p>
-        ${cards.map(c => `<div class="card miss"><small>${c.src}</small><b>${c.t}</b>${c.chart}<div class="mout"><em>${c.out}</em><span>${c.d}</span></div></div>`).join('')}
-        <p class="disc">Mock backtest: values are illustrative.</p>
-      </div>
-      <div class="btns"><button type="button" class="btn blue" data-at="5.9">What should I do instead?</button></div></div>`);
-    const cs = v.querySelectorAll('.miss');
-    return { caption:'6 · Where your strategy didn’t work', dur:6.5, view:v, events:[
-      [0.25, () => cs[0].classList.add('show')],
-      [1.55, () => cs[1].classList.add('show')],
-      [2.85, () => cs[2].classList.add('show')],
-      [5.9, () => tapAt($('.btn', v))]
-    ]};
-  },
-  /* 7 Three ways */
-  () => {
-    const opts = [
-      ['As you said','−31 pts','neg','Sell all 100 on bad news. Buy back only on good government news.','Strongest protection, but you can be stuck out for months (Oct ’23).',''],
-      ['Sell all, back in 10 days','+4 pts','pos','Sell all 100 on bad news. No good news in 10 trading days → buy 100 back.','Caps time out at 2 weeks, but you still sell everything at the low.',''],
-      ['Sell half, keep half','+11 pts','pos','Sell 50 on bad news, keep 50. No further bad news in 10 trading days → buy 50 back.','Best result: the 50 you keep catch rebounds like Oct ’23; the 50 you sell soften the drops.','<span class="rec">RECOMMENDED</span>']
-    ];
-    const v = h(`<div class="view">${nav('Backtest','Your Strategy')}
-      <div class="content">
-        <h1>3 ways to run it</h1>
-        <p class="sub">Same news, same 100 shares. Result vs just holding NVDA, Oct 2023 – Oct 2025.</p>
-        ${opts.map((o,i) => `<div class="card way rin" style="animation-delay:${(0.25+i*0.35).toFixed(2)}s" ${i===2?'data-at="2.8" role="button" tabindex="0" aria-label="Choose Sell half, keep half"':''}><span class="radio"></span><div>${o[5]}<div class="wt"><b>${o[0]}</b><em class="${o[2]}">${o[1]}</em></div><p>${o[3]}</p><span>${o[4]}</span></div></div>`).join('')}
-        <div class="card notebox rin" style="animation-delay:1.35s"><b>No rule fixes Apr ’25.</b> When news lands after the close, the price moves before any order can fill.</div>
-        <p class="disc">Mock backtest: values are illustrative. Pick one; nothing runs until you confirm.</p>
-      </div>
-      <div class="btns" style="opacity:0"><button type="button" class="btn blue" data-at="4.9">Use “Sell half, keep half”</button></div></div>`);
-    const w3 = v.querySelectorAll('.way')[2];
-    return { caption:'7 · Alternatives, with the trade-offs', dur:5.5, view:v, events:[
-      [2.8, () => { tapAt(w3); w3.classList.add('sel'); }],
-      [3.1, () => { $('.btns', v).style.opacity = 1; }],
-      [4.9, () => tapAt($('.btn', v))]
-    ]};
-  },
-  /* 8 Final strategy */
-  () => {
-    const v = h(`<div class="view">${nav('Options','Your Strategy')}
-      <div class="content">
-        <h1>Your final strategy</h1>
-        <p class="sub">3 rules on your 100 NVDA shares. Nothing runs until you confirm.</p>
-        <div class="card rule" style="animation-delay:.2s"><span class="num">1</span><div><small>WATCH</small><p>Follow news on Nvidia and its CEO about <span class="hl">politics and national security</span>: export rules, probes, leadership</p></div></div>
-        <div class="card rule chg" style="animation-delay:.5s"><span class="num">2</span><div><small>SELL HALF <span class="chgb">CHANGED</span></small><p>Bad news from a <span class="hl">government source</span> → sell <span class="hl">50 shares</span>, keep 50</p></div></div>
-        <div class="card rule chg" style="animation-delay:.8s"><span class="num">3</span><div><small>BUY BACK <span class="chgb">CHANGED</span></small><p>No further bad news for <span class="hl">10 trading days</span> → buy <span class="hl">50 shares</span> back</p></div></div>
-        <div class="card def rin" style="animation-delay:1.1s">More bad news while you hold 50 restarts the 10-day clock. You never go below <b>50 shares</b>.</div>
-        <div class="card def rin" style="animation-delay:1.3s;margin-top:8px">${govDef}</div>
-      </div>
-      <div class="btns"><button type="button" class="btn outline">Back</button><button type="button" class="btn green" data-at="3.6">Confirm strategy</button></div></div>`);
-    return { caption:'8 · You confirm the final strategy', dur:4.7, view:v, events:[
-      [3.6, () => tapAt($('.btn.green', v))],
-      [3.85, () => { $('.btns', v).innerHTML = '<button type="button" class="btn done">✓ Strategy confirmed. Next: guardrails</button>'; $('.content', v).style.opacity = .45; }]
-    ]};
-  },
-  /* 9 Hard limits */
+  /* 5 Hard limits */
   () => {
     const rows = [
       ['Kill switch','When it’s on, all trading stops. It is currently off.', tg(false)],
@@ -685,14 +537,14 @@ const NEW = [
       <div class="content">
         <h1>Hard limits</h1>
         <p class="sub"><span class="tag red">BLOCKED</span> If a limit is hit, the trade does not go out.</p>
-        <div class="card glist">${rows.map((r,i) => `<div class="grow rin" style="animation-delay:${(0.2+i*0.22).toFixed(2)}s"><span class="gnum">${i+1}</span><div><b>${r[0]}</b><span>${r[1]}</span></div><em>${r[2]}</em></div>`).join('')}</div>
+        <div class="card glist">${rows.map((r,i) => `<div class="grow rin" style="animation-delay:${(0.3+i*0.28).toFixed(2)}s"><span class="gnum">${i+1}</span><div><b>${r[0]}</b><span>${r[1]}</span></div><em>${r[2]}</em></div>`).join('')}</div>
       </div>
-      <div class="btns"><button type="button" class="btn blue" data-at="3.0">Next</button></div></div>`);
-    return { caption:'9 · Hard limits: the trade is blocked', dur:3.5, view:v, events:[
-      [3.0, () => tapAt($('.btn', v))]
+      <div class="btns"><button type="button" class="btn blue" data-at="4.4">Next</button></div></div>`);
+    return { pill:NEWPILL, caption:'5 · Hard limits: the trade is blocked', dur:5, view:v, events:[
+      [4.4, () => tapAt($('.btn', v))]
     ]};
   },
-  /* 10 Market conditions → Go live */
+  /* 6 Market conditions */
   () => {
     const rows = [
       ['Market drop from open','SPY is down 1.5% or more since the open'],
@@ -704,19 +556,74 @@ const NEW = [
       <div class="content">
         <h1>Market conditions</h1>
         <p class="sub"><span class="tag amber">YOUR APPROVAL</span> If any is true, the trade waits for your tap.</p>
-        <div class="card glist">${rows.map((r,i) => `<div class="grow rin" style="animation-delay:${(0.2+i*0.25).toFixed(2)}s"><span class="gnum">${i+7}</span><div><b>${r[0]}</b><span>${r[1]}</span></div></div>`).join('')}</div>
+        <div class="card glist">${rows.map((r,i) => `<div class="grow rin" style="animation-delay:${(0.3+i*0.3).toFixed(2)}s"><span class="gnum">${i+7}</span><div><b>${r[0]}</b><span>${r[1]}</span></div></div>`).join('')}</div>
       </div>
-      <div class="btns"><button type="button" class="btn green" data-at="2.9">Go live</button></div></div>`);
-    return { caption:'10 · Market conditions: you approve', dur:3.4, view:v, events:[
-      [2.9, () => tapAt($('.btn', v))]
+      <div class="btns"><button type="button" class="btn blue" data-at="3.9">Run backtest</button></div></div>`);
+    return { pill:NEWPILL, caption:'6 · Market conditions: you approve', dur:4.5, view:v, events:[
+      [3.9, () => tapAt($('.btn', v))]
     ]};
   },
-  /* 11 Nov 5: sell 50 */
+  /* 7 Backtest events */
+  () => {
+    const evs = [
+      ['Jan 13','r','US AI chip export rule announced','s','SOLD 100'],
+      ['Apr 15','r','US license needed for H20 chips to China','o','already out'],
+      ['May 13','g','Commerce scraps the export rule','b','BOUGHT 100'],
+      ['Jul 31','r','China regulator summons Nvidia on H20 security','s','SOLD 100'],
+      ['Aug 11','g','White House confirms H20 export licenses','b','BOUGHT 100'],
+      ['Nov 5 ’26','r','House chairs probe CEO ties to alleged Chinese spy','s','SOLD 100'],
+      ['Nov 12 ’26','r','SEC filing: CEO resigns','o','already out']
+    ];
+    const v = h(`<div class="view">${nav('Guardrails','Backtest')}
+      <div class="content">
+        <h1>2025–26: what the agent would have done</h1>
+        <p class="sub">Government-source news on Nvidia. Mock backtest.</p>
+        <div class="card evlist">${evs.map(e => `<div class="evt"><span class="d">${e[0]}</span><i class="${e[1]}"></i><span class="x">${e[2]}</span><span class="res ${e[3]}">${e[4]}</span></div>`).join('')}</div>
+        <p class="disc">7 government-source events → 5 trades. Mock backtest: values are illustrative.</p>
+      </div>
+      <div class="btns"><button type="button" class="btn blue" data-at="6.4">See the result</button></div></div>`);
+    const rowsEl = v.querySelectorAll('.evt');
+    const ev = [...rowsEl].map((r,i) => [0.4 + i*0.55, () => r.classList.add('show')]);
+    ev.push([6.4, () => tapAt($('.btn', v))]);
+    return { pill:NEWPILL, caption:'7 · Mock backtest: Nvidia news 2025–26', dur:7, view:v, events:ev };
+  },
+  /* 8 Result */
+  () => {
+    const bars = [['Your news strategy',21400,'#34c759',100,true],['Just holding NVDA',18900,'#8e8e93',88],['Same money in S&P 500 (SPY)',16830,'#2f8cff',79]];
+    const v = h(`<div class="view">${nav('Events','Backtest')}
+      <div class="content">
+        <h1>100 NVDA shares, Jan 2025 – Nov 2026</h1>
+        <p class="sub">Mock backtest. Start $13,795. Value today:</p>
+        <div class="card bars">${bars.map(b => `<div class="brow"><div class="bl"><span>${b[0]}</span><b class="cnt" data-to="${b[1]}" style="${b[4]?'color:#34c759':''}">$13,795</b></div><div class="track"><i style="background:${b[2]}" data-w="${b[3]}"></i></div></div>`).join('')}</div>
+        <div class="card kv stats2">
+          <div class="row">Your news strategy<b class="up">+55.1%</b></div>
+          <div class="row">vs S&amp;P 500 (+22.0%)<b class="up">+33.1 pts</b></div>
+          <div class="row">vs just holding (+37.0%)<b class="up">+18.1 pts</b></div>
+          <div class="row">Out before the CEO resigned<b>Nov 5</b></div>
+        </div>
+        <p class="disc">Illustrative mock. Past results do not predict future returns.</p>
+      </div>
+      <div class="btns"><button type="button" class="btn outline">Adjust</button><button type="button" class="btn green" data-at="6.4">Go live</button></div></div>`);
+    const cnts = [...v.querySelectorAll('.cnt')];
+    const ev = [[0.3, () => v.querySelectorAll('.track i').forEach(i => i.style.width = i.dataset.w + '%')]];
+    const steps = 24;
+    for(let k=1;k<=steps;k++){
+      ev.push([0.3 + k*(2/steps), () => {
+        const p = 1 - Math.pow(1 - k/steps, 3);
+        cnts.forEach(c => { const to = +c.dataset.to; c.textContent = '$' + Math.round(13795 + (to-13795)*p).toLocaleString('en-US'); });
+      }]);
+    }
+    ev.push([2.6, () => $('.stats2', v).classList.add('show')]);
+    ev.push([6.4, () => tapAt($('.btn.green', v))]);
+    ev.sort((a,b) => a[0]-b[0]);
+    return { pill:NEWPILL, caption:'8 · Result vs holding and the S&P 500', dur:7, view:v, events:ev };
+  },
+  /* 9 Nov 5 sell */
   () => {
     const checks = [
       ['1 Kill switch','<span class="ok">off ✓</span>'],
-      ['2 Trade size 50 ≤ 100','<span class="ok">✓</span>'],
-      ['4 Selling 50 of 100 held, no short','<span class="ok">✓</span>'],
+      ['2 Trade size 100 ≤ 100','<span class="ok">✓</span>'],
+      ['4 Selling 100 of 100 held, no short','<span class="ok">✓</span>'],
       ['5 Trades today 0 of 5','<span class="ok">✓</span>'],
       ['9 High volatility: index above 80% level','<span class="need">needs your tap</span>']
     ];
@@ -726,29 +633,29 @@ const NEW = [
         <div class="card news fadein">
           <span class="src">GOVERNMENT SOURCE · HOUSE FOREIGN AFFAIRS COMMITTEE · NOV 5</span>
           <b>Three House chairs demand Nvidia’s CEO brief them on his ties to an alleged Chinese intelligence asset</b>
-          <p>Rule 2 matches: bad national-security news from a government source → sell 50, keep 50.</p>
+          <p>Rule 2 matches: bad national-security news from a government source → sell all 100.</p>
         </div>
-        <div class="card gcheck fadein"><small>GUARDRAIL CHECK · SELL 50 NVDA</small>
+        <div class="card gcheck fadein"><small>GUARDRAIL CHECK · SELL 100 NVDA</small>
           ${checks.map(c => `<div class="crow"><span>${c[0]}</span>${c[1]}</div>`).join('')}
         </div>
         <div class="slot"></div>
       </div>
-      <div class="btns" style="opacity:0"><button type="button" class="btn outline">Don’t sell</button><button type="button" class="btn green" data-at="5.8">Approve sell</button></div></div>`);
+      <div class="btns" style="opacity:0"><button type="button" class="btn outline">Don’t sell</button><button type="button" class="btn green" data-at="6.6">Approve sell</button></div></div>`);
     let n;
     const ev = [
-      [0.3, () => { n = h('<div class="notif" role="status"><div class="h"><span>AI STRATEGY AGENT</span><span>now</span></div><p><b>Government-source news on NVDA.</b> Your rule says sell 50 shares and keep 50. A market-condition check needs your approval.</p></div>'); overlay.appendChild(n); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('show'))); }],
-      [2.1, () => n && n.classList.remove('show')],
-      [2.3, () => $('.news', v).classList.add('show')],
-      [2.8, () => $('.gcheck', v).classList.add('show')],
-      [4.4, () => { $('.btns', v).style.opacity = 1; }],
-      [5.8, () => tapAt($('.btn.green', v))],
-      [6.1, () => { $('.btns', v).style.opacity = 0; $('.slot', v).appendChild(h('<div class="card sold" role="status"><b>✓ Sold 50 NVDA · holding 50</b><span>Rule 3 buys 50 back on Nov 19 if there’s no more bad news.</span></div>')); }]
+      [0.3, () => { n = h('<div class="notif" role="status"><div class="h"><span>AI STRATEGY AGENT</span><span>now</span></div><p><b>Government-source news on NVDA.</b> Your rule says sell 100 shares. A market-condition check needs your approval.</p></div>'); overlay.appendChild(n); requestAnimationFrame(() => requestAnimationFrame(() => n.classList.add('show'))); }],
+      [2.3, () => n && n.classList.remove('show')],
+      [2.6, () => $('.news', v).classList.add('show')],
+      [3.1, () => $('.gcheck', v).classList.add('show')],
+      [4.9, () => { $('.btns', v).style.opacity = 1; }],
+      [6.6, () => tapAt($('.btn.green', v))],
+      [6.9, () => { $('.btns', v).style.opacity = 0; $('.slot', v).appendChild(h('<div class="card sold" role="status"><b>✓ Sold 100 NVDA</b><span>Rule 3 buys 100 back on good government-source news.</span></div>')); }]
     ];
-    v.querySelectorAll('.crow').forEach((r,i) => ev.push([3.0 + i*0.25, () => r.classList.add('show')]));
+    v.querySelectorAll('.crow').forEach((r,i) => ev.push([3.3 + i*0.3, () => r.classList.add('show')]));
     ev.sort((a,b) => a[0]-b[0]);
-    return { caption:'11 · Nov 5: House probes CEO spy ties → sell 50', dur:7.4, view:v, events:ev };
+    return { pill:NEWPILL, caption:'9 · Nov 5: Congress probes CEO spy ties → sell', dur:9, view:v, events:ev };
   },
-  /* 12 Nov 12: keep 50 */
+  /* 10 Nov 12 already out */
   () => {
     const v = h(`<div class="view">${nav('More','AI Strategy Agent')}
       <div class="content">
@@ -757,13 +664,11 @@ const NEW = [
           <span class="src">GOVERNMENT SOURCE · NVIDIA SEC FILING · NOV 12</span>
           <b>CEO Jensen Huang resigns; CFO Colette Kress named interim CEO</b>
         </div>
-        <div class="card out fadein"><b>Holding 50: no trade needed</b><p>Rule 2 matches again, but you already sold 50 on Nov 5 and kept the other 50. NVDA fell about 10% before the open, so you took half the drop.</p></div>
-        <div class="card found clock fadein"><small>10-DAY CLOCK RESTARTED</small><p>No more bad news until <span class="hl">Nov 27</span> → I buy 50 back and you’re at 100 again.</p></div>
+        <div class="card out fadein"><b>Already out: no trade needed</b><p>Rule 2 matches again, but you sold all 100 on Nov 5, a week before. NVDA fell about 10% before the open. I’ll buy back on good government-source news.</p></div>
       </div></div>`);
-    return { caption:'12 · Nov 12: CEO resigns → keep 50', dur:5.6, view:v, events:[
-      [0.3, () => $('.news', v).classList.add('show')],
-      [1.2, () => $('.out', v).classList.add('show')],
-      [2.3, () => $('.clock', v).classList.add('show')]
+    return { pill:NEWPILL, caption:'10 · Nov 12: CEO resigns → already out', dur:5.5, view:v, events:[
+      [0.35, () => $('.news', v).classList.add('show')],
+      [1.6, () => $('.out', v).classList.add('show')]
     ]};
   }
 ];
@@ -858,7 +763,7 @@ addEventListener('resize', fit); fit();
 Object.values(FLOWS).forEach(list => list.forEach(fn => { try { const s = fn(); fn._dur = s.dur; fn._cap = s.caption; } catch(e){} }));
 
 /* chapter bar */
-const SHORT = ['Menu','Holdings','Voice','Rules','History','Misses','Options','Confirm','Limits','Market','Sell 50','Keep 50'];
+const SHORT = ['More menu','Your NVDA','Say it','3 rules','Hard limits','Market check','Backtest','Result','Nov 5 · Sell','Nov 12 · Out'];
 const chapWrap = $('#chapters');
 chapEls = NEW.map((fn,i) => {
   const c = h(`<button type="button" class="ch" title="${fn._cap.replace(/"/g,'&quot;')}" aria-label="Jump to ${fn._cap.replace(/"/g,'&quot;')}"><span class="lab"><span class="n">${i+1}</span><span class="t">${SHORT[i]}</span></span><span class="line"><i></i></span></button>`);
